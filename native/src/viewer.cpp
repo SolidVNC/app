@@ -4,7 +4,10 @@
 #include <algorithm>
 #include <exception>
 #include <iterator>
+#include <stdexcept>
 #include <utility>
+
+#include "viewer/server_address.h"
 
 namespace solidvnc::mobile {
 namespace {
@@ -19,8 +22,10 @@ public:
 /**
  * Get the settings of a computer without the functions that the apps do not have yet.
  * @param target  The computer.
+ * @throws std::invalid_argument  Refer to checkAddress().
  */
 viewer::SavedConnection supported(viewer::SavedConnection target) {
+    checkAddress(target.address);
     target.options.chat = false;
     target.options.files = false;
     target.options.printing = false;
@@ -56,6 +61,12 @@ CursorImage arrow() {
 }
 
 }  // namespace
+
+void checkAddress(std::string_view address) {
+    if (viewer::parseServerAddress(address).protocol == viewer::Protocol::Code) {
+        throw std::invalid_argument("This version of the app cannot connect with a code. Type the address of the computer.");
+    }
+}
 
 Viewer::Viewer(AppData& data, std::string_view target, Size screen, Callbacks callbacks)
     : data_(data), target_(supported(data.connection(target))), callbacks_(std::move(callbacks)), cursor_(arrow()),

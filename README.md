@@ -22,6 +22,8 @@ account.
 - **Use a real keyboard and mouse.** They operate as on a desktop computer.
 - **Connect with protection.** SolidVNC tells you if other people can see what
   you type, and warns you if a computer is not the one that you know.
+- **Watch a video smoothly.** With a SolidVNC server, moving pictures come as
+  video.
 - **Hear the sound, and share text.** Your telephone plays the sound of the
   computer, and you can copy text in the two directions.
 
@@ -31,7 +33,7 @@ account.
 | --- | --- |
 | VNC servers, for example SolidVNC and TigerVNC | Ready |
 | Citrix servers | Ready |
-| Windows computers with Remote Desktop | Planned |
+| Windows computers with Remote Desktop | Ready |
 
 ## More information
 

@@ -64,7 +64,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: gcc, cc: gcc, cxx: g++, packages: tigervnc-standalone-server tigervnc-tools xterm, options: -DCMAKE_BUILD_TYPE=Release -DSOLIDVNC_APP_BENCH=ON }
+          - { name: gcc, cc: gcc, cxx: g++, packages: tigervnc-standalone-server tigervnc-tools xrdp xterm gstreamer1.0-plugins-base gstreamer1.0-plugins-bad, options: -DCMAKE_BUILD_TYPE=Release -DSOLIDVNC_APP_BENCH=ON }
           - { name: clang-asan, cc: clang, cxx: clang++, options: '-DCMAKE_BUILD_TYPE=RelWithDebInfo -DSOLIDVNC_SANITIZE=address,undefined' }
           - { name: clang-tsan, cc: clang, cxx: clang++, options: -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSOLIDVNC_SANITIZE=thread }
     name: shared code (${{ matrix.name }})
@@ -83,9 +83,14 @@ jobs:
           cmake --build build
       - name: Test
         run: ctest --test-dir build --output-on-failure
-      - name: Test with TigerVNC
+        env:
+          SOLIDVNC_NEEDS_VIDEO: ${{ matrix.name == 'gcc' && '1' || '' }}
+      - name: Test with TigerVNC and xrdp
         if: matrix.name == 'gcc'
-        run: native/tests/tigervnc.sh build/tests/c_viewer
+        run: |
+          # There can be only one xrdp, and the package started one.
+          sudo systemctl stop xrdp xrdp-sesman || true
+          sudo native/tests/interop.sh build/tests/c_viewer
       - name: Measure the speed
         if: matrix.name == 'gcc'
         run: build/bench_touch
@@ -100,6 +105,8 @@ jobs:
       - uses: ./.github/actions/prepare
         with:
           name: android
+          # The test server sends video.
+          packages: gstreamer1.0-plugins-base gstreamer1.0-plugins-bad
       - uses: actions/cache@v6
         with:
           path: |

@@ -37,4 +37,6 @@ done
 # The click must be near the center of the 1280x800 screen.
 awk '/^pointer [0-9]+ [0-9]+ 1$/ && $2 > 600 && $2 < 680 && $3 > 360 && $3 < 440 { found = 1 }
      END { if (!found) { print "There is no click in the center."; exit 1 } }' "$log"
+# The app must decode the video. If it cannot, the server stops it after one to three frames.
+awk '/^video / && $2 >= 5 { found = 1 } END { if (!found) { print "The app did not show the video."; exit 1 } }' "$log"
 echo "The server received all of the input."

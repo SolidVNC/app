@@ -16,6 +16,13 @@
 namespace solidvnc::mobile {
 
 /**
+ * Examine the address of a computer.
+ * @param address  The address.
+ * @throws std::invalid_argument  It is not correct, or the apps cannot use it. The message is for a person.
+ */
+void checkAddress(std::string_view address);
+
+/**
  * One connection on the screen of the telephone.
  *
  * It joins the connection of the desktop client with the touch control and

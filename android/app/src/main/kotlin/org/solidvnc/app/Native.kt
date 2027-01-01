@@ -33,7 +33,8 @@ object Native {
     const val SOUND = 4
     const val REQUIRE_256_BIT = 8
     const val PREVIEW = 16
-    const val DEFAULT_OPTIONS = CLIPBOARD or SOUND or PREVIEW
+    const val VIDEO = 32
+    const val DEFAULT_OPTIONS = CLIPBOARD or SOUND or PREVIEW or VIDEO
 
     /** The size of the small pictures. */
     const val PICTURE_WIDTH = 192

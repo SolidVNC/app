@@ -29,6 +29,7 @@
     <string name="option_view_only">View only</string>
     <string name="option_clipboard">Share the clipboard text</string>
     <string name="option_sound">Play the sound of the computer</string>
+    <string name="option_video">Show moving pictures as video</string>
     <string name="option_256">Require 256-bit encryption</string>
     <string name="option_preview">Keep a small picture of the screen</string>
     <string name="save">Save</string>

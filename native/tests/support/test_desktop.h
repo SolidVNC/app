@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SolidVNC-Commercial
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <condition_variable>
 #include <functional>
@@ -12,11 +13,25 @@
 
 #include "solidvnc/base/tcp_listener.h"
 #include "solidvnc/rfb/server_session.h"
+#include "solidvnc/video/video_codec.h"
 
 namespace solidvnc::test {
 
 /** The password that TestDesktop accepts. */
 inline constexpr const char* kPassword = "secret";
+
+/** The H.264 functions of this computer. It counts the frames that the server sends. */
+class CountingCodec final : public video::VideoCodec {
+public:
+    std::unique_ptr<video::VideoEncoder> makeEncoder(const video::VideoFormat& format) const override;
+    std::unique_ptr<video::VideoDecoder> makeDecoder(Size size) const override;
+    bool canDecode() const override;
+
+    mutable std::atomic<int> frames = 0;
+
+private:
+    const video::VideoCodec* const system_ = video::systemCodec();
+};
 
 /**
  * A remote computer with an encrypted VNC server, for one client after the other.
@@ -55,6 +70,14 @@ public:
     /** Get the log. */
     std::vector<std::string> log() const;
 
+    /**
+     * Move a picture with many colors in the right bottom quarter of the screen. Then show the usual picture.
+     * At the end, the log has the line "video" with the number of H.264 frames for the client.
+     * @param count  The number of pictures. There are 30 each second.
+     * @return The number of H.264 frames.
+     */
+    int playVideo(int count);
+
     /** Send text to the clipboard of the client. @param text  The text. */
     void sendClipboard(const std::string& text);
 
@@ -71,6 +94,8 @@ private:
     /** Add a line to the log. @param line  The line. */
     void add(const std::string& line);
 
+    CountingCodec codec_;
+    std::mutex drawing_;  ///< Only one thread can change the picture of the screen.
     Framebuffer picture_;
     const bool askCode_;
     const Log output_;

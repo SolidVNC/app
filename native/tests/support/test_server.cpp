@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SolidVNC-Commercial
 //
 // The remote computer for the tests of the two apps. It writes its input to
-// the standard output. The password is "secret".
+// the standard output. The password is "secret". The key "é" starts a video.
 //
 // Parameters: PICTURE.ppm PORT
+#include <atomic>
 #include <cstdio>
 #include <exception>
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 
 #include "test_desktop.h"
 
@@ -57,10 +59,17 @@ int main(int count, char** values) {
             std::puts(line.c_str());
             std::fflush(stdout);
         };
-        const test::TestDesktop desktop(readPicture(values[1]), static_cast<std::uint16_t>(std::stoi(values[2])), false,
+        test::TestDesktop desktop(readPicture(values[1]), static_cast<std::uint16_t>(std::stoi(values[2])), false,
                                         print);
         print("catchphrase " + desktop.catchphrase());
+        std::atomic<bool> ended = false;
+        std::thread video([&] {
+            while (!ended && !desktop.waitFor("key e9 up")) {}
+            if (!ended) desktop.playVideo(90);
+        });
         while (std::getchar() != EOF) {}
+        ended = true;
+        video.join();
         return 0;
     } catch (const std::exception& error) {
         std::fprintf(stderr, "%s\n", error.what());

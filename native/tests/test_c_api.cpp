@@ -4,11 +4,13 @@
 #include <doctest/doctest.h>
 
 #include <condition_variable>
+#include <cstdlib>
 #include <mutex>
 #include <string>
 #include <thread>
 #include <vector>
 
+#include "solidvnc/video/video_codec.h"
 #include "solidvnc_mobile.h"
 #include "temporary_directory.h"
 #include "test_desktop.h"
@@ -97,12 +99,13 @@ private:
 struct Drawing {
     int width = 0;
     std::uint32_t pixel = 0;
+    std::uint32_t corner = 0;  ///< In the area of TestDesktop::playVideo().
     std::size_t changes = 0;
 };
 
 /** Refer to sv_draw. */
 void draw(void* context, const std::uint32_t* pixels, int width, int, const sv_rect*, std::size_t count) {
-    *static_cast<Drawing*>(context) = {width, pixels[100 * width + 100], count};
+    *static_cast<Drawing*>(context) = {width, pixels[100 * width + 100], pixels[400 * width + 500], count};
 }
 
 }  // namespace
@@ -251,9 +254,48 @@ TEST_CASE("A change in the app keeps the settings of the desktop client") {
     CHECK(sv_app_find(app.files(), "") == 0);
 }
 
+// Set SOLIDVNC_NEEDS_VIDEO on a computer that must have the functions.
+TEST_CASE("Moving pictures come as video, and the user can switch it off") {
+    const video::VideoCodec* const system = video::systemCodec();
+    if (system == nullptr || !system->canDecode() || !system->makeEncoder({{320, 240}, 30, 200'000})) {
+        MESSAGE("This computer has no H.264 functions, thus there is no video to test.");
+        const char* const needed = std::getenv("SOLIDVNC_NEEDS_VIDEO");
+        CHECK((needed == nullptr || *needed == '\0'));
+        return;
+    }
+    for (const bool permitted : {true, false}) {
+        CAPTURE(permitted);
+        const test::TemporaryDirectory directory;
+        test::TestDesktop desktop(plainPicture());
+        App app(directory.path());
+        const std::string address = desktop.address();
+        const std::uint32_t options = permitted ? SV_DEFAULT_OPTIONS : SV_DEFAULT_OPTIONS & ~SV_VIDEO;
+        const sv_computer saved{"Office", address.c_str(), "", options};
+        REQUIRE(sv_app_put(app.files(), &saved, "") == nullptr);
+        app.open("Office");
+        app.signIn();
+        app.waitFor(SV_EVENT_CONNECTED);
+        // If the app cannot decode a frame, it tells the server to send no more.
+        const int frames = desktop.playVideo(60);
+        CHECK(frames >= (permitted ? 10 : 0));
+        CHECK((frames > 0) == permitted);
+        // After the video, the picture is exact again.
+        Drawing drawing;
+        for (int i = 0; i < 200 && drawing.corner != 0x336699; ++i) {
+            sv_viewer_draw(app.viewer, true, draw, &drawing);
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        }
+        CHECK(drawing.corner == 0x336699);
+    }
+}
+
 TEST_CASE("Wrong texts give an error for a person") {
     CHECK(sv_check_address("office-pc:1") == nullptr);
+    CHECK(sv_check_address("rdp://office-pc") == nullptr);
     char* error = sv_check_address("office-pc:99999");
+    REQUIRE(error != nullptr);
+    sv_free(error);
+    error = sv_check_address("123-456-789");  // The apps have no gateway.
     REQUIRE(error != nullptr);
     sv_free(error);
     char* address = sv_parse_link("vnc://office-pc:5901", &error);

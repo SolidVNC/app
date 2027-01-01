@@ -14,11 +14,14 @@
 /* The program asks for the events again and again, thus it ignores the call. */
 static void ignore(void* context) { (void)context; }
 
-/* Write the size of the picture. Refer to sv_draw for the parameters. */
+/* Write the size of the picture when it has the white terminal at the position of the tap. Before that, the server
+ * is not ready for input. Refer to sv_draw for the parameters. */
 static void show_size(void* context, const uint32_t* pixels, int width, int height, const sv_rect* changes,
                       size_t count) {
-    (void)pixels, (void)changes, (void)count;
-    if (*(int*)context == 0) printf("size %d %d\n", width, height);
+    (void)changes, (void)count;
+    if (*(int*)context != 0 || width <= 300 || height <= 300) return;
+    if ((pixels[300 * width + 300] & 0xF0F0F0) != 0xF0F0F0) return;  /* With 16 bits, white is not exact. */
+    printf("size %d %d\n", width, height);
     *(int*)context = 1;
 }
 
@@ -42,7 +45,7 @@ int main(int count, char** values) {
         sv_event event;
         while (sv_viewer_next_event(viewer, &event)) {
             if (event.kind == SV_EVENT_TRUST) sv_viewer_answer_trust(viewer, true);
-            if (event.kind == SV_EVENT_CREDENTIALS) sv_viewer_sign_in(viewer, "", values[3]);
+            if (event.kind == SV_EVENT_CREDENTIALS) sv_viewer_sign_in(viewer, "sydney", values[3]);
             if (event.kind == SV_EVENT_NAME) printf("name %s\n", event.text);
             if (event.kind == SV_EVENT_ENDED) return fail(event.text);
         }
