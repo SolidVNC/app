@@ -87,7 +87,10 @@ jobs:
           SOLIDVNC_NEEDS_VIDEO: ${{ matrix.name == 'gcc' && '1' || '' }}
       - name: Test with TigerVNC and xrdp
         if: matrix.name == 'gcc'
-        run: native/tests/interop.sh build/tests/c_viewer
+        run: |
+          # There can be only one xrdp, and the package started one.
+          sudo systemctl stop xrdp xrdp-sesman || true
+          sudo native/tests/interop.sh build/tests/c_viewer
       - name: Measure the speed
         if: matrix.name == 'gcc'
         run: build/bench_touch
