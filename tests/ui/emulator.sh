@@ -21,7 +21,8 @@ echo no | "$tools/avdmanager" create avd --force --name test --package "$image" 
 # The usual size is too small for the system and the app.
 echo 'disk.dataPartition.size=6G' >>"$ANDROID_AVD_HOME/test.avd/config.ini"
 
-"$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
+# Android 17 stops when the emulator offers the function ReadColorBufferDma.
+"$ANDROID_HOME/emulator/emulator" -avd test -feature -ReadColorBufferDma -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -memory 4096 -cores 4 >emulator.log 2>&1 &
 sleep 5
 kill -0 $! || { cat emulator.log; exit 1; }
