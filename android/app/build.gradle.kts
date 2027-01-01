@@ -53,6 +53,8 @@ android {
         warningsAsErrors = true
         // A new version of a library must not stop the build.
         disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // Lint does not see the processors, because they come from a property.
+        disable += "ChromeOsAbiSupport"
     }
 }
 

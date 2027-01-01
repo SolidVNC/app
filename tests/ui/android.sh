@@ -8,6 +8,7 @@
 set -euo pipefail
 
 results=$1
+export PATH="$PATH:${ANDROID_HOME:-}/platform-tools"
 here=$(cd "$(dirname "$0")" && pwd)
 packages=$here/../../android/app/build/outputs/apk
 adb install -r -t "$packages/debug/app-debug.apk"

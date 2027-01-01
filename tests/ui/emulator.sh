@@ -10,6 +10,7 @@ set -euo pipefail
 
 image="system-images;$1"
 tools=$ANDROID_HOME/cmdline-tools/latest/bin
+export PATH="$PATH:$ANDROID_HOME/platform-tools"
 yes | "$tools/sdkmanager" --install "$image" emulator platform-tools >/dev/null || true
 echo no | "$tools/avdmanager" create avd --force --name test --package "$image" --device pixel_7
 
