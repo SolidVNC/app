@@ -26,6 +26,8 @@ public:
         return encoder_->encode(pixels, stride, keyFrame, out);
     }
 
+    void setBitRate(int bitRate) override { encoder_->setBitRate(bitRate); }
+
 private:
     std::unique_ptr<video::VideoEncoder> encoder_;
     std::atomic<int>& frames_;
