@@ -1,0 +1,159 @@
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SolidVNC-Commercial
+#
+# A pull request builds and tests only the parts that changed. A merge to
+# main builds and tests everything. Refer to docs/testing.md.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  FETCHCONTENT_BASE_DIR: ${{ github.workspace }}/.deps
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 200M
+
+jobs:
+  # Find the parts that the change has an effect on.
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      native: ${{ steps.find.outputs.native }}
+      android: ${{ steps.find.outputs.android }}
+      ios: ${{ steps.find.outputs.ios }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: find
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          native=false android=false ios=false
+          if [ -z "$BASE" ]; then
+            native=true android=true ios=true
+          else
+            files=$(git diff --name-only "$BASE...HEAD")
+            echo "$files"
+            changed() { grep -qE "^($1)" <<<"$files"; }
+            # The apps contain the C++ code, but not its tests.
+            if changed 'native/(CMakeLists|cmake|include|src)|\.github/'; then
+              native=true android=true ios=true
+            fi
+            if changed 'native/'; then native=true; fi
+            if changed 'native/tests/support/|tests/ui/(run.sh|desktop)'; then android=true ios=true; fi
+            if changed 'android/|tests/ui/(android|emulator)'; then android=true; fi
+            if changed 'ios/|tests/ui/ios'; then ios=true; fi
+          fi
+          { echo "native=$native"; echo "android=$android"; echo "ios=$ios"; } | tee -a "$GITHUB_OUTPUT"
+
+  native:
+    needs: changes
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc, cc: gcc, cxx: g++, packages: tigervnc-standalone-server tigervnc-tools xterm, options: -DCMAKE_BUILD_TYPE=Release -DSOLIDVNC_APP_BENCH=ON }
+          - { name: clang-asan, cc: clang, cxx: clang++, options: '-DCMAKE_BUILD_TYPE=RelWithDebInfo -DSOLIDVNC_SANITIZE=address,undefined' }
+          - { name: clang-tsan, cc: clang, cxx: clang++, options: -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSOLIDVNC_SANITIZE=thread }
+    name: shared code (${{ matrix.name }})
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+        with:
+          name: native-${{ matrix.name }}
+          packages: ${{ matrix.packages }}
+      - name: Build
+        run: |
+          cmake -S native -B build -G Ninja -DSOLIDVNC_WERROR=ON ${{ matrix.options }}
+          cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Test with TigerVNC
+        if: matrix.name == 'gcc'
+        run: native/tests/tigervnc.sh build/tests/c_viewer
+      - name: Measure the speed
+        if: matrix.name == 'gcc'
+        run: build/bench_touch
+
+  android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+        with:
+          name: android
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/gradle/**', 'android/**/*.kts') }}
+          restore-keys: gradle-
+      - name: Select the Java version
+        run: echo "JAVA_HOME=$JAVA_HOME_17_X64" >>"$GITHUB_ENV"
+      # The emulator has an x86_64 processor.
+      - name: Build and examine the app
+        working-directory: android
+        run: ./gradlew --no-daemon -Psolidvnc.abis=x86_64 assembleDebug assembleDebugAndroidTest lintDebug
+      - name: Build the test server
+        env:
+          FETCHCONTENT_BASE_DIR: ${{ github.workspace }}/.deps/server
+        run: |
+          cmake -S native -B build/server -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/server --target test_server
+      - name: Start the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tests/ui/emulator.sh 'android-37.0;google_apis_ps16k;x86_64'
+      - name: Operate the app
+        run: tests/ui/run.sh build/server/tests/test_server screenshots tests/ui/android.sh screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-screenshots
+          path: |
+            screenshots
+            emulator.log
+            android/app/build/reports
+          retention-days: 7
+      - name: Build the release for all processors
+        if: github.event_name != 'pull_request'
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: android-app-unsigned
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+  # One check for the rules of the branch.
+  result:
+    needs: [changes, native, android]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          ! grep -qE 'failure|cancelled' <<<'${{ join(needs.*.result, ' ') }}'

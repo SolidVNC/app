@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SolidVNC-Commercial
+#include "notices.h"
+
+namespace solidvnc::mobile {
+
+const char* const kNotices = R"solidvnc(@solidvnc_notices@)solidvnc";
+
+}  // namespace solidvnc::mobile

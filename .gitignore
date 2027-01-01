@@ -1,0 +1,6 @@
+build/
+build-*/
+.deps/
+.ccache/
+screenshots/
+.DS_Store
