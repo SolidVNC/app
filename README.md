@@ -9,6 +9,7 @@ account.
 ![Two iPhone screens and two Android screens: the saved computers, and a remote screen with the keyboard](docs/images/apps.jpg)
 
 > The app is in early development. There is no release in the app stores yet.
+> You can [try the latest build](docs/installing.md).
 
 ## What you can do
 
@@ -35,6 +36,7 @@ account.
 ## More information
 
 - [Gestures](docs/gestures.md): what each touch does
+- [Install the latest build](docs/installing.md)
 - [Build the apps](docs/building.md)
 - [How the apps work](docs/architecture.md)
 - [Contribute](CONTRIBUTING.md)

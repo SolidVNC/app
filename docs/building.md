@@ -39,7 +39,7 @@ cd android
 | `solidvnc.abis` | The processors, for example `arm64-v8a`. One processor makes the build faster |
 | `solidvnc.ndk` | A different version of the NDK |
 
-The release build has no signature. Android 8 and later can use the app.
+The release build has no signature, and `android/sign.sh` adds one. Android 8 and later can use the app.
 
 ## iPhone and iPad
 
