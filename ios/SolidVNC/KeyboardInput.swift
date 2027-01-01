@@ -58,6 +58,12 @@ final class HardwareKeys {
 @MainActor
 final class KeyboardInput: UITextView, UITextViewDelegate {
     weak var session: RemoteSession?
+
+    /// Tells if the user wants the on-screen keyboard. Without it, iOS cannot open the keyboard again after a menu.
+    private(set) var isOpen = false
+
+    /// The user or iOS closed the keyboard, for example with the key on an iPad.
+    var onClose: (() -> Void)?
     private let keys = HardwareKeys()
 
     /// Make the input.
@@ -79,10 +85,24 @@ final class KeyboardInput: UITextView, UITextViewDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("There is no storyboard.") }
 
+    override var canBecomeFirstResponder: Bool { isOpen }
+
+    /// Open or close the on-screen keyboard.
+    func show(_ on: Bool) {
+        isOpen = on
+        if on { becomeFirstResponder() } else { resignFirstResponder() }
+    }
+
     func textViewDidChange(_ textView: UITextView) {
         guard markedTextRange == nil, let text, !text.isEmpty else { return }
         session?.type(text)
         self.text = ""
+    }
+
+    func textViewDidEndEditing(_ textView: UITextView) {
+        guard isOpen else { return }
+        isOpen = false
+        onClose?()
     }
 
     override func deleteBackward() {

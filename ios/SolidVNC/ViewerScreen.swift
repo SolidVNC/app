@@ -21,7 +21,7 @@ struct ViewerScreen: View {
         ZStack {
             Color.black
             RemotePicture(
-                session: session, keyboard: keyboard, rowHeight: keyboard ? KeyRow.height : 0,
+                session: session, keyboard: $keyboard, rowHeight: keyboard ? KeyRow.height : 0,
                 label: session.name.isEmpty ? session.target : session.name)
         }
         .ignoresSafeArea()

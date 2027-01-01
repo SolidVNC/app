@@ -179,7 +179,8 @@ final class RemoteView: MTKView, SessionView, UIGestureRecognizerDelegate, UIPoi
 
     /// Open or close the on-screen keyboard.
     func showKeyboard(_ on: Bool) {
-        if on { keyboard.becomeFirstResponder() } else { becomeFirstResponder() }
+        keyboard.show(on)
+        if !on { becomeFirstResponder() }
     }
 
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
@@ -199,20 +200,24 @@ final class RemoteView: MTKView, SessionView, UIGestureRecognizerDelegate, UIPoi
 /// Puts the `RemoteView` in a SwiftUI screen.
 struct RemotePicture: UIViewRepresentable {
     let session: RemoteSession
-    let keyboard: Bool
+    @Binding var keyboard: Bool
     let rowHeight: CGFloat
 
     /// The name of the computer for a person who cannot see the picture.
     let label: String
 
-    func makeUIView(context: Context) -> RemoteView { RemoteView() }
+    func makeUIView(context: Context) -> RemoteView {
+        let view = RemoteView()
+        view.keyboard.onClose = { keyboard = false }
+        return view
+    }
 
     func updateUIView(_ view: RemoteView, context: Context) {
         // A closed connection must not come back before the screen closes.
         if session.handle != nil { view.session = session }
         view.rowHeight = rowHeight
         view.accessibilityLabel = label
-        if keyboard != view.keyboard.isFirstResponder, view.window != nil { view.showKeyboard(keyboard) }
+        if keyboard != view.keyboard.isOpen, view.window != nil { view.showKeyboard(keyboard) }
     }
 
     static func dismantleUIView(_ view: RemoteView, coordinator: ()) { view.session = nil }

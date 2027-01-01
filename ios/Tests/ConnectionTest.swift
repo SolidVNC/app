@@ -48,6 +48,7 @@ final class ConnectionTest: XCTestCase {
         pause()
         screenshot("keyboard")
         find(app.buttons["Keyboard"]).tap()
+        XCTAssert(app.keyboards.firstMatch.waitForNonExistence(timeout: 20), "The keyboard is still open.")
 
         find(app.buttons["Touch mode. Change to the trackpad"]).tap()
         find(app.buttons["Trackpad mode. Change to touch"])
