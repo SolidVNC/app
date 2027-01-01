@@ -257,7 +257,7 @@ private val keyNames = mapOf(
     KeyEvent.KEYCODE_DPAD_UP to "up", KeyEvent.KEYCODE_DPAD_DOWN to "down",
     KeyEvent.KEYCODE_SHIFT_LEFT to "shift", KeyEvent.KEYCODE_SHIFT_RIGHT to "shift",
     KeyEvent.KEYCODE_CTRL_LEFT to "ctrl", KeyEvent.KEYCODE_CTRL_RIGHT to "ctrl",
-    KeyEvent.KEYCODE_ALT_LEFT to "alt", KeyEvent.KEYCODE_ALT_RIGHT to "alt",
+    KeyEvent.KEYCODE_ALT_LEFT to "alt",
     KeyEvent.KEYCODE_META_LEFT to "win", KeyEvent.KEYCODE_META_RIGHT to "win",
     KeyEvent.KEYCODE_SYSRQ to "print", KeyEvent.KEYCODE_BREAK to "pause",
 )
@@ -272,9 +272,9 @@ private fun keyName(event: KeyEvent): String {
     if (event.keyCode in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F12) {
         return "f${event.keyCode - KeyEvent.KEYCODE_F1 + 1}"
     }
-    // The server applies Ctrl and Alt itself. AltGr selects a different character here.
-    val metaState = event.metaState and
-        (KeyEvent.META_CTRL_MASK or KeyEvent.META_META_MASK or KeyEvent.META_ALT_LEFT_ON).inv()
+    // The server applies Ctrl, Win and the left Alt key itself. The right Alt key selects a different character here.
+    val leftAlt = if (event.metaState and KeyEvent.META_ALT_LEFT_ON != 0) KeyEvent.META_ALT_MASK else 0
+    val metaState = event.metaState and (KeyEvent.META_CTRL_MASK or KeyEvent.META_META_MASK or leftAlt).inv()
     val character = event.getUnicodeChar(metaState)
     if (character == 0 || character and android.view.KeyCharacterMap.COMBINING_ACCENT != 0) return ""
     return String(Character.toChars(character))

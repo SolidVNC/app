@@ -149,9 +149,43 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  ios:
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+        with:
+          name: ios
+      - name: Build the test server
+        env:
+          FETCHCONTENT_BASE_DIR: ${{ github.workspace }}/.deps/server
+        run: |
+          cmake -S native -B build/server -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/server --target test_server
+      - name: Build the app for the simulator
+        run: |
+          xcodegen --spec ios/project.yml
+          xcodebuild build-for-testing -project ios/SolidVNC.xcodeproj -scheme SolidVNC -quiet \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios
+      - name: Operate the app
+        run: tests/ui/run.sh build/server/tests/test_server screenshots tests/ui/ios.sh build/ios screenshots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ios-screenshots
+          path: screenshots
+          retention-days: 7
+      - name: Build the app for a device
+        run: |
+          xcodebuild build -project ios/SolidVNC.xcodeproj -scheme SolidVNC -configuration Release -quiet \
+            -destination 'generic/platform=iOS' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO
+
   # One check for the rules of the branch.
   result:
-    needs: [changes, native, android]
+    needs: [changes, native, android, ios]
     if: always()
     runs-on: ubuntu-24.04
     steps:

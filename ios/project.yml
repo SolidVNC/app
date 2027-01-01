@@ -1,0 +1,78 @@
+# SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-SolidVNC-Commercial
+#
+# XcodeGen makes the Xcode project from this file: xcodegen --spec ios/project.yml
+name: SolidVNC
+options:
+  bundleIdPrefix: org.solidvnc
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    TARGETED_DEVICE_FAMILY: "1,2"
+    # The C++ code supports only the processors of current devices and Macs.
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+targets:
+  SolidVNC:
+    type: application
+    platform: iOS
+    sources: [SolidVNC]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.solidvnc.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_INCLUDE_PATHS: $(SRCROOT)/Native
+        HEADER_SEARCH_PATHS: $(SRCROOT)/../native/include
+        LIBRARY_SEARCH_PATHS: $(OBJROOT)/native/$(CONFIGURATION)-$(PLATFORM_NAME)
+        OTHER_LDFLAGS: -lSolidVNCMobile -lc++ -framework AudioToolbox
+        # The script starts CMake, which reads and writes many files.
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    preBuildScripts:
+      - name: Build the C++ code
+        script: '"$SRCROOT/build-native.sh"'
+        # CMake finds the changed files itself.
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(OBJROOT)/native/$(CONFIGURATION)-$(PLATFORM_NAME)/libSolidVNCMobile.a
+    info:
+      path: build/Info.plist
+      properties:
+        CFBundleDisplayName: SolidVNC
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocalNetworkUsageDescription: SolidVNC connects to the computers in your network.
+        UIApplicationSupportsIndirectInputEvents: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleURLTypes:
+          - CFBundleURLName: org.solidvnc.app
+            CFBundleTypeRole: Viewer
+            CFBundleURLSchemes: [vnc, ica]
+  SolidVNCTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: SolidVNC
+schemes:
+  SolidVNC:
+    build:
+      targets:
+        SolidVNC: all
+    test:
+      targets: [SolidVNCTests]

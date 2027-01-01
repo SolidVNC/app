@@ -1,0 +1,4 @@
+module SolidVNCMobile {
+    header "../../native/include/solidvnc_mobile.h"
+    export *
+}
