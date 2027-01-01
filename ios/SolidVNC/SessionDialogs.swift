@@ -89,20 +89,30 @@ private struct QuestionView: View {
         }
     }
 
-    /// Ask for the user name and the password. The fields do not tell iOS what they
-    /// contain, because its password list does not know the different computers.
+    /// Give the user name and the password to the connection.
+    ///
+    /// iOS asks to save the password if the field still has it when the window
+    /// closes. Its list does not know the different computers, thus make the
+    /// field empty first.
+    private func signIn() {
+        let (user, password) = (user, password)
+        self.password = ""
+        DispatchQueue.main.async { session.signIn(user: user, password: password) }
+    }
+
+    /// Ask for the user name and the password.
     private func credentials(_ userName: Bool) -> some View {
         DialogView(
             title: "Sign in to \(session.target)", confirm: "Sign in",
-            onConfirm: { session.signIn(user: user, password: password) },
+            onConfirm: signIn,
             onCancel: { session.signIn(user: "", password: nil) }
         ) {
             if userName {
-                TextField("User name", text: $user).textContentType(UITextContentType(rawValue: ""))
+                TextField("User name", text: $user)
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
             }
-            SecureField("Password", text: $password).textContentType(UITextContentType(rawValue: ""))
-                .onSubmit { session.signIn(user: user, password: password) }
+            SecureField("Password", text: $password).textContentType(.oneTimeCode)
+                .onSubmit(signIn)
             EncryptionText(security: session.security)
         }
     }

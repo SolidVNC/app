@@ -50,4 +50,9 @@ enum Brand {
     static let navy = Color(red: 0x17 / 255, green: 0x21 / 255, blue: 0x5C / 255)
     static let paleBlue = Color(red: 0xD3 / 255, green: 0xE4 / 255, blue: 1)
     static let deepCoral = Color(red: 0xE4 / 255, green: 0x53 / 255, blue: 0x2F / 255)
+
+    /// The background for a computer without a small picture.
+    static let pictureBackground = Color(uiColor: UIColor { traits in
+        UIColor(traits.userInterfaceStyle == .dark ? navy : paleBlue)
+    })
 }

@@ -153,7 +153,7 @@ private struct ComputerCard: View {
 
     private var content: some View {
         VStack(spacing: 0) {
-            Color.accentColor.opacity(0.12).aspectRatio(16 / 9, contentMode: .fit).overlay {
+            Brand.pictureBackground.aspectRatio(16 / 9, contentMode: .fit).overlay {
                 if let picture {
                     Image(uiImage: picture).resizable().scaledToFill()
                 } else {
