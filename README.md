@@ -6,6 +6,8 @@ SolidVNC shows the screen of a computer at home or at work, and you control it
 with your fingers. The app is free of advertisements, and it does not need an
 account.
 
+![Two iPhone screens and two Android screens: the saved computers, and a remote screen with the keyboard](docs/images/apps.jpg)
+
 > The app is in early development. There is no release in the app stores yet.
 
 ## What you can do

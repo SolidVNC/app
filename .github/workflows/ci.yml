@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.sha }} # TEMPORARY
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -138,15 +138,6 @@ jobs:
             emulator.log
             android/app/build/reports
           retention-days: 7
-      # TEMPORARY: small pictures in the log.
-      - name: Show the screens
-        if: always()
-        run: |
-          command -v convert || sudo apt-get install -y -qq imagemagick
-          for f in screenshots/*.png; do
-            convert "$f" -resize 540x1200 -quality 85 small.jpg
-            echo "IMG $(basename "$f" .png) $(base64 <small.jpg | tr -d '\n')"
-          done
       - name: Examine the app with lint
         if: always()
         working-directory: android
@@ -194,15 +185,6 @@ jobs:
           name: ios-screenshots
           path: screenshots
           retention-days: 7
-      # TEMPORARY: small pictures in the log.
-      - name: Show the screens
-        if: always()
-        run: |
-          true
-          for f in screenshots/*.png; do
-            sips -Z 1200 -s format jpeg -s formatOptions 85 "$f" --out small.jpg >/dev/null
-            echo "IMG $(basename "$f" .png) $(base64 <small.jpg | tr -d '\n')"
-          done
       - name: Build the app for a device
         run: |
           xcodebuild build -project ios/SolidVNC.xcodeproj -scheme SolidVNC -configuration Release -quiet \
