@@ -125,7 +125,7 @@ jobs:
             sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-          tests/ui/emulator.sh 'android-37.0;google_apis_ps16k;x86_64'
+          tests/ui/emulator.sh 'android-37.0;google_apis;x86_64'
       - name: Operate the app
         run: tests/ui/run.sh build/server/tests/test_server screenshots tests/ui/android.sh screenshots
       - uses: actions/upload-artifact@v7

@@ -15,7 +15,8 @@ export PATH="$PATH:$ANDROID_HOME/platform-tools"
 export ANDROID_AVD_HOME=$HOME/.android/avd
 mkdir -p "$ANDROID_AVD_HOME"
 trap 'cat emulator.log || true' ERR
-yes | "$tools/sdkmanager" --install "$image" emulator platform-tools >/dev/null || true
+{ yes 2>/dev/null || true; } | "$tools/sdkmanager" --install "$image" emulator platform-tools >/dev/null ||
+  { "$tools/sdkmanager" --list 2>/dev/null | grep 'system-images.*x86_64'; exit 1; }
 echo no | "$tools/avdmanager" create avd --force --name test --package "$image" --device pixel_7
 # The usual size is too small for the system and the app.
 echo 'disk.dataPartition.size=6G' >>"$ANDROID_AVD_HOME/test.avd/config.ini"
