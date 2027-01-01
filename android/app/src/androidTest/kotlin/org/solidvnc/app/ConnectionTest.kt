@@ -106,7 +106,10 @@ class ConnectionTest {
         find(By.text("Save"))
         val boxes = device.findObjects(By.clazz("android.widget.EditText")).takeLast(3)
         boxes.zip(listOf(address, name, group)).forEach { (box, text) -> box.text = text }
-        if (name == "Workshop") screenshot("add")
+        if (name == "Workshop") {
+            pause()
+            screenshot("add")
+        }
         find(By.text("Save")).click()
         find(By.text(name))
     }
@@ -117,6 +120,7 @@ class ConnectionTest {
         val boxes = device.findObjects(By.clazz("android.widget.EditText"))
         if (boxes.size > 1) boxes.first().text = "sam"
         boxes.last().text = "secret"
+        pause()
         screenshot("sign-in")
         find(By.text("Sign in")).click()
     }

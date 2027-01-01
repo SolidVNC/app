@@ -48,10 +48,13 @@ private val darkColors = darkColorScheme(
     outline = Color(0xFF8A95BD), outlineVariant = Color(0xFF38426F),
 )
 
-/** Use the colors of the brand for all parts in [content]. */
+/**
+ * Use the colors of the brand for all parts in [content].
+ * @param dark  True for light signs on a dark background.
+ */
 @Composable
-fun SolidVncTheme(content: @Composable () -> Unit) =
-    MaterialTheme(if (isSystemInDarkTheme()) darkColors else lightColors, content = content)
+fun SolidVncTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) =
+    MaterialTheme(if (dark) darkColors else lightColors, content = content)
 
 /**
  * A button with a picture.

@@ -30,6 +30,8 @@ timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" !
 for name in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global $name 0
 done
+# Android explains the full screen one time, above the app.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell input keyevent 82
 # Android continues to start its services after this time. The test needs a quiet system.
 for _ in $(seq 24); do

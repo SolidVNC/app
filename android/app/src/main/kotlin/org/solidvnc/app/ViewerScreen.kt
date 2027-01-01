@@ -87,9 +87,10 @@ fun ViewerScreen(model: MainModel, session: RemoteSession, connect: (String) -> 
                 onDialog = { dialog = it },
                 onHide = { toolbar = false },
             )
-            Toolbar(model, session, actions, Modifier.align(Alignment.TopCenter))
+            // The area around the remote picture is black.
+            SolidVncTheme(dark = true) { Toolbar(model, session, actions, Modifier.align(Alignment.TopCenter)) }
         } else {
-            ShowToolbarButton { toolbar = true }
+            SolidVncTheme(dark = true) { ShowToolbarButton { toolbar = true } }
         }
         if (session.recorded) RecordSign()
         if (!session.connected && session.ended == null) Progress(session)
@@ -175,7 +176,8 @@ private fun Picture(session: RemoteSession, keys: Boolean, onView: (RemoteView) 
             },
         )
         if (keys) {
-            KeyRow(session, Modifier.align(Alignment.BottomCenter).imePadding().onSizeChanged { rowHeight = it.height })
+            val place = Modifier.align(Alignment.BottomCenter).imePadding().onSizeChanged { rowHeight = it.height }
+            SolidVncTheme(dark = true) { KeyRow(session, place) }
         }
     }
 }

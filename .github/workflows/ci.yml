@@ -144,7 +144,7 @@ jobs:
         run: |
           command -v convert || sudo apt-get install -y -qq imagemagick
           for f in screenshots/*.png; do
-            convert "$f" -resize 500x1100 -quality 60 small.jpg
+            convert "$f" -resize 540x1200 -quality 85 small.jpg
             echo "IMG $(basename "$f" .png) $(base64 <small.jpg | tr -d '\n')"
           done
       - name: Examine the app with lint
