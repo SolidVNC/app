@@ -90,7 +90,7 @@ final class KeyboardInput: UITextView, UITextViewDelegate {
     /// Open or close the on-screen keyboard.
     func show(_ on: Bool) {
         isOpen = on
-        if on { becomeFirstResponder() } else { resignFirstResponder() }
+        _ = on ? becomeFirstResponder() : resignFirstResponder()
     }
 
     func textViewDidChange(_ textView: UITextView) {
