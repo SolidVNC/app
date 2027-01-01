@@ -18,6 +18,7 @@ adb logcat -c
 
 adb shell am instrument -w org.solidvnc.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$results/test.txt"
 adb logcat -d >"$results/logcat.txt"
-adb exec-out run-as org.solidvnc.app tar -c -C files/screenshots . | tar -x -C "$results"
+adb exec-out run-as org.solidvnc.app tar -c -C files/screenshots . | tar -x -C "$results" ||
+  echo "There are no screenshots."
 # The command am has no exit code for a test that fails.
-grep -q '^OK (' "$results/test.txt"
+grep -q '^OK (' "$results/test.txt" || { adb logcat -d -b crash | tail -n 80; exit 1; }
