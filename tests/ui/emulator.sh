@@ -5,7 +5,7 @@
 # It uses the Android SDK in ANDROID_HOME.
 #
 # Parameters:
-#   1  The system image, for example "android-37.0;google_apis;x86_64".
+#   1  The system image, for example "android-36;google_apis;x86_64".
 set -euo pipefail
 
 image="system-images;$1"
@@ -21,8 +21,7 @@ echo no | "$tools/avdmanager" create avd --force --name test --package "$image" 
 # The usual size is too small for the system and the app.
 echo 'disk.dataPartition.size=6G' >>"$ANDROID_AVD_HOME/test.avd/config.ini"
 
-# Android 17 stops when the emulator offers the function ReadColorBufferDma.
-"$ANDROID_HOME/emulator/emulator" -avd test -feature -ReadColorBufferDma -no-window -no-audio -no-boot-anim -no-snapshot \
+"$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -memory 4096 -cores 4 >emulator.log 2>&1 &
 sleep 5
 kill -0 $! || { cat emulator.log; exit 1; }
