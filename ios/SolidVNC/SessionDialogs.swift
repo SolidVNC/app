@@ -130,7 +130,7 @@ private struct EncryptionText: View {
 
     var body: some View {
         if security.bits > 0 {
-            Label("Encrypted connection, \(security.bits) bits", systemImage: "lock.fill")
+            Label("Encrypted connection (\(security.bits)-bit)", systemImage: "lock.fill")
         } else {
             Label(
                 "This connection is not encrypted. Other people in the network can see what you type.",

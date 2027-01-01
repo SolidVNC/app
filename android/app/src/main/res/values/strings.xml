@@ -50,7 +50,7 @@
     <string name="sign_in_to">Sign in to %1$s</string>
     <string name="user_name">User name</string>
     <string name="password">Password</string>
-    <string name="encrypted">Encrypted connection, %1$d bits</string>
+    <string name="encrypted">Encrypted connection (%1$d-bit)</string>
     <string name="not_encrypted">This connection is not encrypted. Other people in the network can see what you type.</string>
     <string name="questions_title">Question from %1$s</string>
     <string name="ended">The connection ended</string>
