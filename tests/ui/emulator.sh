@@ -11,11 +11,17 @@ set -euo pipefail
 image="system-images;$1"
 tools=$ANDROID_HOME/cmdline-tools/latest/bin
 export PATH="$PATH:$ANDROID_HOME/platform-tools"
+# The two tools have different usual directories for the device.
+export ANDROID_AVD_HOME=$HOME/.android/avd
+mkdir -p "$ANDROID_AVD_HOME"
+trap 'cat emulator.log || true' ERR
 yes | "$tools/sdkmanager" --install "$image" emulator platform-tools >/dev/null || true
 echo no | "$tools/avdmanager" create avd --force --name test --package "$image" --device pixel_7
 
 "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -memory 4096 -cores 4 >emulator.log 2>&1 &
+sleep 5
+kill -0 $! || { cat emulator.log; exit 1; }
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done'
 # The animations make a test slow.
 for name in window_animation_scale transition_animation_scale animator_duration_scale; do
