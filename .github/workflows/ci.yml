@@ -148,13 +148,20 @@ jobs:
         if: github.event_name != 'pull_request'
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease
+      # A pull request has no release build, thus it signs the test build.
+      - name: Sign the app
+        run: android/sign.sh "android/app/build/outputs/apk/$APK" packages/SolidVNC-Android.apk
+        env:
+          APK: ${{ github.event_name == 'pull_request' && 'debug/app-debug.apk' || 'release/app-release-unsigned.apk' }}
+          SIGN_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          SIGN_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
       - uses: actions/upload-artifact@v7
         if: github.event_name != 'pull_request'
         with:
-          name: android-app-unsigned
-          path: android/app/build/outputs/apk/release/*.apk
+          name: package-android
+          path: packages
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
   ios:
     needs: changes
@@ -189,6 +196,20 @@ jobs:
         run: |
           xcodebuild build -project ios/SolidVNC.xcodeproj -scheme SolidVNC -configuration Release -quiet \
             -destination 'generic/platform=iOS' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO
+      # An IPA file is a ZIP file with the app in the directory Payload.
+      - name: Make the package
+        run: |
+          mkdir -p build/Payload packages
+          cp -R build/ios/Build/Products/Release-iphoneos/SolidVNC.app build/Payload
+          cd build
+          zip -qry ../packages/SolidVNC-iOS-unsigned.ipa Payload
+          ls -l ../packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-ios
+          path: packages
+          if-no-files-found: error
+          retention-days: 7
 
   # One check for the rules of the branch.
   result:
@@ -198,3 +219,16 @@ jobs:
     steps:
       - run: |
           ! grep -qE 'failure|cancelled' <<<'${{ join(needs.*.result, ' ') }}'
+
+  # Replace the files of the release "latest" after a merge. Refer to
+  # https://github.com/SolidVNC/.github/blob/main/docs/latest-builds.md.
+  latest:
+    if: ${{ !cancelled() && needs.result.result == 'success' && github.ref == 'refs/heads/main' }}
+    needs: result
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: SolidVNC/.github/publish-latest@main
