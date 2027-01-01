@@ -25,7 +25,7 @@ final class ConnectionTest: XCTestCase {
         screenshot("list")
 
         find(app.buttons["Workshop"]).tap()
-        find(app.navigationBars["Is this the correct computer?"])
+        find(app.navigationBars["New computer"])
         screenshot("trust")
         find(app.buttons["Continue"]).tap()
         signIn()

@@ -9,7 +9,6 @@
     <string name="about">About SolidVNC</string>
     <string name="no_computers">No saved computers</string>
     <string name="no_computers_help">Type the address of a computer above to connect to it, or add one to this list.</string>
-    <string name="address_examples">Examples: %1$s</string>
     <string name="connect_to">Connect to %1$s</string>
     <string name="recent">Recent</string>
     <string name="clear">Clear</string>

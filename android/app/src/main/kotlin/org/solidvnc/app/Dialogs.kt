@@ -144,7 +144,7 @@ fun ComputerDialog(computer: Computer, onSave: (Computer) -> String?, onClose: (
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         TextBox(
             new.address, stringResource(R.string.address), type = KeyboardType.Uri,
-            help = stringResource(R.string.address_examples, AppData.addressExamples),
+            help = AppData.addressExamples,
         ) { new = new.copy(address = it) }
         TextBox(new.name, stringResource(R.string.name), help = stringResource(R.string.name_help)) {
             new = new.copy(name = it)

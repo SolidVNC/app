@@ -77,7 +77,7 @@ private struct QuestionView: View {
     /// Ask if this is the correct computer.
     private func trust(_ explanation: String, _ dangerous: Bool) -> some View {
         DialogView(
-            title: dangerous ? "This can be an attack" : "Is this the correct computer?", confirm: "Continue",
+            title: dangerous ? "Warning" : "New computer", confirm: "Continue",
             onConfirm: { session.answerTrust(true) }, onCancel: { session.answerTrust(false) }
         ) {
             if dangerous {
@@ -89,7 +89,8 @@ private struct QuestionView: View {
         }
     }
 
-    /// Ask for the user name and the password.
+    /// Ask for the user name and the password. The fields do not tell iOS what they
+    /// contain, because its password list does not know the different computers.
     private func credentials(_ userName: Bool) -> some View {
         DialogView(
             title: "Sign in to \(session.target)", confirm: "Sign in",
@@ -97,10 +98,10 @@ private struct QuestionView: View {
             onCancel: { session.signIn(user: "", password: nil) }
         ) {
             if userName {
-                TextField("User name", text: $user).textContentType(.username)
+                TextField("User name", text: $user).textContentType(UITextContentType(rawValue: ""))
                     .autocorrectionDisabled().textInputAutocapitalization(.never)
             }
-            SecureField("Password", text: $password).textContentType(.password)
+            SecureField("Password", text: $password).textContentType(UITextContentType(rawValue: ""))
                 .onSubmit { session.signIn(user: user, password: password) }
             EncryptionText(security: session.security)
         }

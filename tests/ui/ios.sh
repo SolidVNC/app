@@ -33,4 +33,5 @@ for test in json.loads((folder / "manifest.json").read_text()):
         name = item["suggestedHumanReadableName"].split("_")[0]
         (folder / item["exportedFileName"]).rename(results / (name + pathlib.Path(item["exportedFileName"]).suffix))
 P
+rm -r "$results/attachments"
 exit $code

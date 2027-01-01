@@ -209,7 +209,7 @@ private fun EmptyText() = Column(
     Text(stringResource(R.string.no_computers), style = MaterialTheme.typography.titleLarge)
     Text(stringResource(R.string.no_computers_help), color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(
-        stringResource(R.string.address_examples, AppData.addressExamples),
+        AppData.addressExamples,
         color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
     )
 }

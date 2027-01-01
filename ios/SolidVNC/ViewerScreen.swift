@@ -26,11 +26,13 @@ struct ViewerScreen: View {
         }
         .ignoresSafeArea()
         .overlay { if !session.connected, session.ended == nil { progress } }
-        .overlay(alignment: .top) { if toolbar { toolbarButtons } else { showToolbar } }
+        .overlay(alignment: .top) {
+            Group { if toolbar { toolbarButtons } else { showToolbar } }.darkControls()
+        }
         .overlay(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
                 if session.recorded { recordSign }
-                if keyboard { KeyRow(session: session) }
+                if keyboard { KeyRow(session: session).darkControls() }
             }
         }
         .statusBarHidden().persistentSystemOverlays(.hidden).defersSystemGestures(on: .all)
@@ -121,6 +123,11 @@ struct ViewerScreen: View {
     }
 }
 
+private extension View {
+    /// Use light signs on a dark background, because the area around the remote picture is black.
+    func darkControls() -> some View { tint(.white).environment(\.colorScheme, .dark) }
+}
+
 /// The keys that an on-screen keyboard does not have.
 private struct KeyRow: View {
     @ObservedObject var session: RemoteSession
@@ -152,10 +159,10 @@ private struct KeyRow: View {
     /// One key.
     /// - Parameter state: 0 for off, 1 for the next key only, and 2 for all keys.
     private func key(_ label: String, state: Int, action: @escaping () -> Void) -> some View {
-        let background: Color = [Color(.tertiarySystemFill), Color.accentColor.opacity(0.3), Color.accentColor][state]
+        let background: Color = [Color(.tertiarySystemFill), Brand.paleBlue.opacity(0.4), Brand.paleBlue][state]
         return Button(action: action) {
             Text(label).fontWeight(state == 0 ? .regular : .bold)
-                .foregroundColor(state == 2 ? Color(.systemBackground) : .primary)
+                .foregroundColor(state == 2 ? Brand.navy : .primary)
                 .padding(.horizontal, 12).frame(minWidth: 44, minHeight: 36)
                 .background(background, in: RoundedRectangle(cornerRadius: 8))
         }

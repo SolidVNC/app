@@ -126,7 +126,7 @@ private struct EmptyList: View {
         VStack(spacing: 8) {
             Text("No saved computers").font(.title2)
             Text("Type the address of a computer above to connect to it, or add one to this list.")
-            Text("Examples: \(AppData.addressExamples)").font(.footnote)
+            Text(AppData.addressExamples).font(.footnote)
         }
         .foregroundColor(.secondary).multilineTextAlignment(.center)
         .frame(maxWidth: .infinity).padding(24)
@@ -209,7 +209,7 @@ private struct ComputerForm: View {
                 Section {
                     TextField("Address", text: $computer.address).keyboardType(.URL)
                         .autocorrectionDisabled().textInputAutocapitalization(.never)
-                } footer: { Text("Examples: \(AppData.addressExamples)") }
+                } footer: { Text(AppData.addressExamples) }
                 Section {
                     TextField("Name (optional)", text: $computer.name)
                     TextField("Group (optional)", text: $computer.group)
