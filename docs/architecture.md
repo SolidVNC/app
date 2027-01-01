@@ -58,6 +58,14 @@ screen. The app draws only after a change, to use less energy.
 The remote mouse pointer is a second texture with transparency. It has a
 minimum size, because the remote pixels are very small on a telephone.
 
+## Video
+
+A SolidVNC server sends moving pictures as H.264. The core decodes them with
+MediaCodec on Android, and with VideoToolbox on iPhone and iPad. The apps
+contain no H.264 functions of their own. The setting **Show moving pictures as
+video** stops this for one computer. Refer to the
+[document of the core](https://github.com/SolidVNC/core/blob/main/docs/video.md).
+
 ## Text input
 
 - **On-screen keyboard, Android:** `RemoteView` has an `InputConnection`. The
@@ -71,7 +79,7 @@ minimum size, because the remote pixels are very small on a telephone.
 
 - The apps use the TLS, the certificate test and the catchphrase of the core.
 - The apps do not save passwords in this version.
-- A link (`vnc:` or `ica:`) connects only after the user permits it, because
+- A link (`vnc:`, `rdp:` or `ica:`) connects only after the user permits it, because
   any web page can have a link.
 - Questions from a server have the name of the computer in the title, because
   the server selects the text.
@@ -80,6 +88,8 @@ minimum size, because the remote pixels are very small on a telephone.
 
 ## Limits of this version
 
-- There is no Remote Desktop (RDP). It will come with the RDP code of the core.
+- Windows Remote Desktop uses the RDP client of the core (`rdp::NativeSession`).
+  It gets the screen as bitmaps, thus it uses more data than newer clients.
+- The apps do not connect with a code through a gateway.
 - There is no chat, file transfer, printing, recording or single sign-on.
 - The connection ends when the system stops the app in the background.

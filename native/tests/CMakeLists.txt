@@ -16,6 +16,6 @@ target_link_libraries(test_mobile PRIVATE solidvnc_mobile solidvnc_mobile_test_s
 solidvnc_options(test_mobile)
 add_test(NAME mobile COMMAND test_mobile)
 
-# An example viewer for tests/tigervnc.sh.
+# An example viewer for tests/interop.sh.
 add_executable(c_viewer support/c_viewer.c)
 target_link_libraries(c_viewer PRIVATE solidvnc_mobile)

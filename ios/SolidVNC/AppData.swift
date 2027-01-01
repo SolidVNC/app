@@ -35,6 +35,7 @@ struct ComputerOptions: OptionSet, Hashable {
     static let sound = ComputerOptions(rawValue: UInt32(SV_SOUND))
     static let require256Bit = ComputerOptions(rawValue: UInt32(SV_REQUIRE_256_BIT))
     static let preview = ComputerOptions(rawValue: UInt32(SV_PREVIEW))
+    static let video = ComputerOptions(rawValue: UInt32(SV_VIDEO))
     static let usual = ComputerOptions(rawValue: UInt32(SV_DEFAULT_OPTIONS))
 }
 

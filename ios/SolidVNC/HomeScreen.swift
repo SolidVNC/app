@@ -218,6 +218,7 @@ private struct ComputerForm: View {
                     option("View only", .viewOnly)
                     option("Share the clipboard text", .clipboard)
                     option("Play the sound of the computer", .sound)
+                    option("Show moving pictures as video", .video)
                     option("Keep a small picture of the screen", .preview)
                     option("Require 256-bit encryption", .require256Bit)
                 }

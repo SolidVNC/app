@@ -55,6 +55,7 @@ constexpr OptionBit kOptions[] = {
     {SV_SOUND, &viewer::ViewerOptions::sound},
     {SV_REQUIRE_256_BIT, &viewer::ViewerOptions::require256Bit},
     {SV_PREVIEW, &viewer::ViewerOptions::preview},
+    {SV_VIDEO, &viewer::ViewerOptions::video},
 };
 
 /** Get the settings as a number. @param options  The settings. */
@@ -156,12 +157,11 @@ const char* sv_version() { return SOLIDVNC_VERSION; }
 const char* sv_notices() { return mobile::kNotices; }
 
 const char* sv_address_examples() {
-    static const std::string examples = viewer::addressExamples();
-    return examples.c_str();
+    return "Examples: office-pc:1, rdp://windows-pc for Windows, or ica://citrix-pc for Citrix";
 }
 
 char* sv_check_address(const char* address) {
-    return attempt([&] { viewer::parseServerAddress(address); });
+    return attempt([&] { mobile::checkAddress(address); });
 }
 
 char* sv_parse_link(const char* link, char** error) {

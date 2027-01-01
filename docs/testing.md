@@ -3,15 +3,21 @@
 | Test | What it examines |
 | --- | --- |
 | `native/tests/test_*.cpp` | Touches, keys, view position, files, and the full C interface against a server of the core |
-| `native/tests/tigervnc.sh` | The encryption, the password, the picture and the keyboard with a TigerVNC server |
+| `native/tests/interop.sh` | The encryption, the password, the picture and the keyboard with the servers TigerVNC (VNC) and xrdp (Windows Remote Desktop) |
 | `ConnectionTest` in `android/` and `ios/` | Operates the app on an emulator or a simulator, as a person does |
 | `native/bench/bench_touch.cpp` | The time for each touch. Refer to [benchmarks.md](benchmarks.md) |
+
+The test of the video needs the H.264 functions of the computer. Without them,
+it does nothing. To make this a failure, set `SOLIDVNC_NEEDS_VIDEO=1`. On Ubuntu,
+install `gstreamer1.0-plugins-base` and `gstreamer1.0-plugins-bad`.
 
 ## Test the apps
 
 `tests/ui/run.sh` starts `test_server`, which shows a picture of a desktop and
 writes its input to a log. The script then runs the test of the app, and
-examines the log: the click, Ctrl+Esc and the text must come to the server.
+examines the log: the click, Ctrl+Esc and the text must come to the server. The
+key "é" starts a video of three seconds. If the app cannot decode it, the server
+sends no more H.264 frames, and the test fails.
 
 ```sh
 cmake -S native -B build -G Ninja && cmake --build build --target test_server

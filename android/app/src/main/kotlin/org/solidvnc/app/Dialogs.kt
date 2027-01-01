@@ -118,6 +118,7 @@ private val options = listOf(
     Native.VIEW_ONLY to R.string.option_view_only,
     Native.CLIPBOARD to R.string.option_clipboard,
     Native.SOUND to R.string.option_sound,
+    Native.VIDEO to R.string.option_video,
     Native.PREVIEW to R.string.option_preview,
     Native.REQUIRE_256_BIT to R.string.option_256,
 )

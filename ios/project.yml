@@ -29,7 +29,7 @@ targets:
         SWIFT_INCLUDE_PATHS: $(SRCROOT)/Native
         HEADER_SEARCH_PATHS: $(SRCROOT)/../native/include
         LIBRARY_SEARCH_PATHS: $(OBJROOT)/native/$(CONFIGURATION)-$(PLATFORM_NAME)
-        OTHER_LDFLAGS: -lSolidVNCMobile -lc++ -framework AudioToolbox
+        OTHER_LDFLAGS: -lSolidVNCMobile -lc++ -framework AudioToolbox -framework VideoToolbox -framework CoreMedia -framework CoreVideo
         # The script starts CMake, which reads and writes many files.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
     preBuildScripts:
@@ -60,7 +60,7 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: org.solidvnc.app
             CFBundleTypeRole: Viewer
-            CFBundleURLSchemes: [vnc, ica]
+            CFBundleURLSchemes: [vnc, rdp, ica]
   SolidVNCTests:
     type: bundle.ui-testing
     platform: iOS

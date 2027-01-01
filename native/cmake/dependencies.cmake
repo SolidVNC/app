@@ -12,7 +12,7 @@ include(FetchContent)
 # local copy, set FETCHCONTENT_SOURCE_DIR_SOLIDVNC_CLIENT.
 FetchContent_Declare(solidvnc_client
   GIT_REPOSITORY https://github.com/SolidVNC/client.git
-  GIT_TAG d701dfc49d343df08a19bf8d2890bdd20fcc650f
+  GIT_TAG 73f8c262137b4f1524027d7457eb8a0ea3263bd1
   EXCLUDE_FROM_ALL)
 
 # Get the client without its programs and tests. The variables of a function
