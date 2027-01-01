@@ -19,8 +19,8 @@ account.
 - **Use a real keyboard and mouse.** They operate as on a desktop computer.
 - **Connect with protection.** SolidVNC tells you if other people can see what
   you type, and warns you if a computer is not the one that you know.
-- **Hear the sound, and share text.** The sound operates on iPhone and iPad,
-  and will come to Android.
+- **Hear the sound, and share text.** Your telephone plays the sound of the
+  computer, and you can copy text in the two directions.
 
 ## The computers that it connects to
 

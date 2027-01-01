@@ -35,7 +35,7 @@ solidvnc_options(solidvnc_mobile)
 if(APPLE)
   # Xcode gets one file that has all of the libraries.
   set(solidvnc_parts solidvnc_mobile solidvnc_viewer solidvnc_rfb solidvnc_ica solidvnc_record
-    solidvnc_files solidvnc_sso solidvnc_tls solidvnc_base solidvnc_mbedtls solidvnc_zlib
+    solidvnc_print solidvnc_files solidvnc_sso solidvnc_tls solidvnc_base solidvnc_mbedtls solidvnc_zlib
     solidvnc_zstd solidvnc_opus)
   list(TRANSFORM solidvnc_parts REPLACE "(.+)" "$<TARGET_FILE:\\1>" OUTPUT_VARIABLE solidvnc_files)
   add_custom_target(solidvnc_mobile_all

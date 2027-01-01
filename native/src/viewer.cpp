@@ -23,6 +23,7 @@ public:
 viewer::SavedConnection supported(viewer::SavedConnection target) {
     target.options.chat = false;
     target.options.files = false;
+    target.options.printing = false;
     target.options.singleSignOn = false;
     return target;
 }
@@ -64,7 +65,7 @@ Viewer::Viewer(AppData& data, std::string_view target, Size screen, Callbacks ca
                       // The network can be much faster than the screen. One call is sufficient for all changes.
                       if (!awake_.exchange(true)) callbacks_.wake();
                   },
-                  desktopSize(screen), {}, std::make_shared<NoSingleSignOn>()) {}
+                  desktopSize(screen), {.signOn = std::make_shared<NoSingleSignOn>()}) {}
 
 Viewer::~Viewer() {
     if (!connected_) return;

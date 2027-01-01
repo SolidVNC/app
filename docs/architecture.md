@@ -81,6 +81,5 @@ minimum size, because the remote pixels are very small on a telephone.
 ## Limits of this version
 
 - There is no Remote Desktop (RDP). It will come with the RDP code of the core.
-- There is no sound on Android.
-- There is no chat, file transfer, recording or single sign-on.
+- There is no chat, file transfer, printing, recording or single sign-on.
 - The connection ends when the system stops the app in the background.
